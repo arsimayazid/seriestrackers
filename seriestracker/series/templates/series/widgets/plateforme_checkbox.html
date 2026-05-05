@@ -1,0 +1,16 @@
+{% load static %}
+<div class="plateforme-checkbox-group">
+    {% for group_name, group_choices, group_index in widget.optgroups %}
+        {% for option in group_choices %}
+        <label class="plateforme-chip" for="{{ option.attrs.id }}">
+            <input type="checkbox" 
+                   name="{{ widget.name }}" 
+                   value="{{ option.value }}"
+                   id="{{ option.attrs.id }}"
+                   {% if option.selected %}checked{% endif %}
+                   class="plateforme-input">
+            <span class="plateforme-label">{{ option.label }}</span>
+        </label>
+        {% endfor %}
+    {% endfor %}
+</div>

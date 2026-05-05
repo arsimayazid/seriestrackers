@@ -1,0 +1,42 @@
+{% extends 'series/base.html' %}
+
+{% block title %}Évaluer - {{ serie.titre }}{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card" style="background-color: var(--bg-card);">
+                <div class="card-body">
+                    <h3><i class="bi bi-star"></i> Évaluer</h3>
+                    <h5 class="text-muted mb-4">{{ serie.titre }}</h5>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Votre note</label>
+                            <div class="star-rating-container">
+                                {% for value, label in form.note.field.choices reversed %}
+                                <input type="radio" name="{{ form.note.name }}" value="{{ value }}" 
+                                       id="star{{ value }}" class="star-rating-input"
+                                       {% if form.note.value == value %}checked{% endif %}>
+                                <label for="star{{ value }}" class="star-label">
+                                    <i class="bi bi-star-fill"></i>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Commentaire (optionnel)</label>
+                            {{ form.commentaire }}
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> Envoyer
+                        </button>
+                        <a href="{% url 'serie_detail' serie.pk %}" class="btn btn-outline-light ms-2">Annuler</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

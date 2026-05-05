@@ -1,0 +1,113 @@
+{% extends 'series/base.html' %}
+
+{% block title %}Mes Séries - SeriesTracker{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="mes-series-header">
+        <h1><i class="bi bi-bookmark-star"></i> Mes Séries</h1>
+    </div>
+    
+    <div class="mes-series-tabs">
+        <button class="mes-series-tab active" onclick="showTab('suivies')">
+            <i class="bi bi-play-circle"></i> Séries suivies
+        </button>
+        <button class="mes-series-tab" onclick="showTab('evaluees')">
+            <i class="bi bi-star"></i> Séries évaluées
+        </button>
+    </div>
+
+    <!-- Tab: Séries suivies -->
+    <div id="tab-suivies" class="tab-content">
+        {% for serie in series_suivies %}
+        <div class="serie-simple-card">
+            <div>
+                <h5 class="serie-simple-title">{{ serie.titre }}</h5>
+                <div class="serie-simple-meta">
+                    {% if serie.genre %}{{ serie.genre.nom_genre }} | {% endif %}
+                    {{ serie.nb_saisons }} saisons | {{ serie.nb_episodes }} épisodes
+                </div>
+                {% with prog=serie.progressions.first %}
+                {% if prog %}
+                <div class="progression-info">
+                    <span class="text-muted small">S{{ prog.saison_actuelle }}E{{ prog.episode_actuel }}</span>
+                    <div class="progression-bar-small">
+                        <div class="progress-bar" style="width: {% widthratio prog.episode_actuel serie.nb_episodes 100 %}%"></div>
+                    </div>
+                    {% if prog.terminee %}
+                    <span class="badge bg-success"><i class="bi bi-check-circle"></i> Terminée</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% endwith %}
+            </div>
+            <div class="serie-simple-actions">
+                <a href="{% url 'serie_detail' serie.pk %}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-eye"></i> Détails
+                </a>
+                <a href="{% url 'progression_update' serie.pk %}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-pencil"></i> Progression
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox fs-1 text-muted"></i>
+            <p class="text-muted mt-3">Tu ne suis aucune série pour le moment</p>
+            <a href="{% url 'toutes_series' %}" class="btn btn-primary">Découvrir des séries</a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Tab: Séries évaluées -->
+    <div id="tab-evaluees" class="tab-content" style="display: none;">
+        {% for serie in series_evaluees %}
+        <div class="serie-simple-card">
+            <div>
+                <h5 class="serie-simple-title">{{ serie.titre }}</h5>
+                <div class="serie-simple-meta">
+                    {% if serie.genre %}{{ serie.genre.nom_genre }} | {% endif %}
+                    {% with eval=serie.evaluations.first %}
+                    {% if eval %}
+                    <span class="star-rating">
+                        {% for i in "x"|rjust:eval.note %}
+                            <i class="bi bi-star-fill"></i>
+                        {% endfor %}
+                    </span>
+                    ({{ eval.note }}/10)
+                    {% endif %}
+                    {% endwith %}
+                </div>
+            </div>
+            <div class="serie-simple-actions">
+                <a href="{% url 'serie_detail' serie.pk %}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-eye"></i> Détails
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-5">
+            <i class="bi bi-star fs-1 text-muted"></i>
+            <p class="text-muted mt-3">Tu n'as évalué aucune série</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function showTab(tabName) {
+    // Cacher tout
+    document.getElementById('tab-suivies').style.display = 'none';
+    document.getElementById('tab-evaluees').style.display = 'none';
+    
+    // Enlever active de tout
+    document.querySelectorAll('.mes-series-tab').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    
+    // Afficher le bon
+    document.getElementById('tab-' + tabName).style.display = 'block';
+    event.target.classList.add('active');
+}
+</script>
+{% endblock %}

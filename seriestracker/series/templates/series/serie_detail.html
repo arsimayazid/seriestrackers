@@ -1,0 +1,157 @@
+{% extends 'series/base.html' %}
+
+{% block title %}{{ serie.titre }} - SeriesTracker{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-4">
+            {% if serie.image %}
+                <img src="{{ serie.image.url }}" class="img-fluid rounded serie-detail-img" alt="{{ serie.titre }}">
+            {% else %}
+                <div class="d-flex align-items-center justify-content-center bg-secondary rounded" style="height: 500px;">
+                    <i class="bi bi-image fs-1"></i>
+                </div>
+            {% endif %}
+        </div>
+        <div class="col-md-8">
+            <h1>{{ serie.titre }}</h1>
+            {% if serie.titre_original %}
+                <p class="text-muted fst-italic">{{ serie.titre_original }}</p>
+            {% endif %}
+            
+            <div class="mb-3">
+                <span class="note-badge fs-5">{{ serie.note|default:"N/A" }}/10</span>
+                {% if moyenne_evaluations %}
+                    <span class="ms-3 star-rating">
+                        {% for i in "x"|rjust:"5" %}
+                            {% if forloop.counter <= moyenne_evaluations|divisibleby:2 %}
+                                <i class="bi bi-star-fill"></i>
+                            {% else %}
+                                <i class="bi bi-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </span>
+                    <small class="text-muted">({{ moyenne_evaluations|floatformat:1 }} moyenne)</small>
+                {% endif %}
+            </div>
+
+            <p class="lead">{{ serie.description|default:"Aucune description" }}</p>
+
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="info-item">
+                        <strong>Saisons</strong>
+                        <span>{{ serie.nb_saisons }}</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="info-item">
+                        <strong>Épisodes</strong>
+                        <span>{{ serie.nb_episodes }}</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="info-item">
+                        <strong>ANNÉE DE SORTIE</strong>
+                        <span>{{ serie.annee_sortie }}</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="info-item">
+                        <strong>Genre</strong>
+                        <span>{{ serie.genre.nom_genre|default:"Non spécifié" }}</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="info-item">
+                        <strong>Plateformes</strong>
+                        <span>
+                            {% if serie.plateformes.all %}
+                                {% for p in serie.plateformes.all %}
+                                    <span class="badge bg-secondary me-1">{{ p.nom }}</span>
+                                {% endfor %}
+                            {% else %}
+                                Non spécifiée
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+
+            {% if user.is_authenticated %}
+                <!-- Progression (seulement si elle existe) -->
+                {% if progression %}
+                <div class="card mb-3 progression-card-custom">
+                    <div class="card-body">
+                        <h5 class="progression-title"><i class="bi bi-graph-up"></i> Ma Progression</h5>
+                        <p class="progression-text">Saison {{ progression.saison_actuelle }} - Épisode {{ progression.episode_actuel }}</p>
+                        <div class="progress mb-2">
+                            {% widthratio progression.episode_actuel serie.nb_episodes 100 as pct %}
+                            <div class="progress-bar" style="width: {{ pct }}%"></div>
+                        </div>
+                        {% if progression.terminee %}
+                            <span class="badge bg-success"><i class="bi bi-check-circle"></i> Terminée</span>
+                        {% endif %}
+                        <a href="{% url 'progression_update' serie.pk %}" class="btn btn-sm btn-outline-custom ms-2">
+                            <i class="bi bi-pencil"></i> Modifier
+                        </a>
+                    </div>
+                </div>
+                {% else %}
+                    <a href="{% url 'progression_update' serie.pk %}" class="btn btn-primary mb-3">
+                        <i class="bi bi-play-circle"></i> Commencer à suivre
+                    </a>
+                {% endif %}
+
+                <!-- Évaluation -->
+                {% if evaluation_utilisateur %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-star-fill"></i> Votre note: {{ evaluation_utilisateur.note }}/10
+                        <a href="{% url 'evaluation_create' serie.pk %}" class="btn btn-sm btn-outline-light ms-2">Modifier</a>
+                    </div>
+                {% else %}
+                    <a href="{% url 'evaluation_create' serie.pk %}" class="btn btn-warning mb-3">
+                        <i class="bi bi-star"></i> Évaluer cette série
+                    </a>
+                {% endif %}
+
+                <!-- Boutons admin -->
+                {% if user.is_staff or user.is_superuser %}
+                <div class="mt-3">
+                    <a href="{% url 'serie_update' serie.pk %}" class="btn btn-outline-danger ms-2">
+                        <i class="bi bi-trash"></i> Modifier
+                    </a>
+                    <a href="{% url 'serie_delete' serie.pk %}" class="btn btn-outline-danger ms-2">
+                        <i class="bi bi-trash"></i> Supprimer
+                    </a>
+                </div>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    {% if evaluations %}
+    <div class="mt-5">
+        <h3><i class="bi bi-chat-left-text"></i> Évaluations récentes</h3>
+        {% for eval in evaluations %}
+        <div class="card mb-2" style="background-color: var(--bg-card);">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <strong>{{ eval.utilisateur.username }}</strong>
+                    <span class="star-rating">
+                        {% for i in "x"|rjust:eval.note %}
+                            <i class="bi bi-star-fill"></i>
+                        {% endfor %}
+                    </span>
+                </div>
+                <p class="mb-0 mt-2">{{ eval.commentaire|default:"" }}</p>
+                <small class="text-muted">{{ eval.date_evaluation|date:"d/m/Y" }}</small>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

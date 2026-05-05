@@ -1,0 +1,119 @@
+{% extends 'series/base.html' %}
+
+{% block title %}Accueil - SeriesTracker{% endblock %}
+
+{% block content %}
+<div class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-3 fw-bold mb-4">Suivez vos séries préférées</h1>
+        <p class="lead mb-4">Gardez le contrôle de votre progression et évaluez chaque série</p>
+        <a href="{% url 'serie_list' %}" class="btn btn-primary btn-lg px-5">
+            <i class="bi bi-collection-play"></i> Voir ma bibliothèque
+        </a>
+    </div>
+</div>
+
+<div class="container my-5">
+
+    <!-- ⭐ TOP SERIES (FIXED DESIGN) -->
+    <div class="d-flex align-items-center mb-4">
+        <i class="bi bi-fire text-danger fs-2 me-2"></i>
+        <h2 class="m-0">Top Séries</h2>
+    </div>
+
+    <div class="row">
+        {% for serie in top_series %}
+        <div class="col-md-3 col-sm-6 mb-4">
+            <div class="card h-100">
+
+                {% if serie.image %}
+                    <img src="{{ serie.image.url }}" class="card-img-top" alt="{{ serie.titre }}">
+                {% else %}
+                    <div class="card-img-top d-flex align-items-center justify-content-center bg-secondary" style="height: 300px;">
+                        <i class="bi bi-image fs-1"></i>
+                    </div>
+                {% endif %}
+
+                <div class="card-body">
+                    <h5 class="card-title">{{ serie.titre }}</h5>
+
+                    <p class="card-text text-muted small">
+                        {% if serie.genre %}{{ serie.genre.nom_genre }}{% endif %}
+                    </p>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="note-badge">
+                            {{ serie.note|default:"N/A" }}/10
+                        </span>
+
+                        <small class="text-muted">
+                            {{ serie.nb_saisons }}S / {{ serie.nb_episodes }}E
+                        </small>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{% url 'serie_detail' serie.pk %}" class="btn btn-primary btn-sm w-100">
+                        <i class="bi bi-eye"></i> Détails
+                    </a>
+                </div>
+
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-muted">Aucune série enregistrée</p>
+        {% endfor %}
+    </div>
+
+    <!-- 🕒 RECENT SERIES -->
+    <div class="d-flex align-items-center mb-4 mt-5">
+        <i class="bi bi-clock-history fs-2 me-2"></i>
+        <h2 class="m-0">Récemment ajoutées</h2>
+    </div>
+
+    <div class="row">
+        {% for serie in series %}
+        <div class="col-md-3 col-sm-6 mb-4">
+            <div class="card h-100">
+
+                {% if serie.image %}
+                    <img src="{{ serie.image.url }}" class="card-img-top" alt="{{ serie.titre }}">
+                {% else %}
+                    <div class="card-img-top d-flex align-items-center justify-content-center bg-secondary" style="height: 300px;">
+                        <i class="bi bi-image fs-1"></i>
+                    </div>
+                {% endif %}
+
+                <div class="card-body">
+                    <h5 class="card-title">{{ serie.titre }}</h5>
+
+                    <p class="card-text text-muted small">
+                        {% if serie.genre %}{{ serie.genre.nom_genre }}{% endif %}
+                    </p>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="note-badge">
+                            {{ serie.note|default:"N/A" }}/10
+                        </span>
+
+                        <small class="text-muted">
+                            {{ serie.nb_saisons }}S / {{ serie.nb_episodes }}E
+                        </small>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{% url 'serie_detail' serie.pk %}" class="btn btn-primary btn-sm w-100">
+                        <i class="bi bi-eye"></i> Détails
+                    </a>
+                </div>
+
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-muted">Aucune série enregistrée</p>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

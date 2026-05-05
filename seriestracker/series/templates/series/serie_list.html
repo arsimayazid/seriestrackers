@@ -1,0 +1,116 @@
+{% extends 'series/base.html' %}
+
+{% block title %}Toutes les Séries - SeriesTracker{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+
+    <!-- TITLE -->
+    <div class="d-flex align-items-center mb-4">
+        <i class="bi bi-collection-play fs-2 me-2"></i>
+        <h1 class="m-0">Toutes les Séries</h1>
+    </div>
+
+    <!-- 🔍 SEARCH -->
+    <div class="card mb-4 p-3" style="background-color: var(--bg-card);">
+        <form method="GET" action="{% url 'serie_list' %}" class="row g-3">
+
+            <div class="col-md-5">
+                <input type="text" name="q" class="form-control"
+                       placeholder="Rechercher une série..."
+                       value="{{ request.GET.q }}">
+            </div>
+
+            <div class="col-md-3">
+                <input type="number" name="note_min" class="form-control"
+                       placeholder="Note min"
+                       value="{{ request.GET.note_min }}">
+            </div>
+
+            <div class="col-md-3">
+                <select name="genre" class="form-select">
+                    <option value="">Tous les genres</option>
+                    {% for g in genres %}
+                        <option value="{{ g.id }}"
+                        {% if request.GET.genre == g.id|stringformat:"s" %}selected{% endif %}>
+                            {{ g.nom_genre }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- 📺 LIST -->
+    <div class="row">
+        {% for serie in series %}
+        <div class="col-md-3 col-sm-6 mb-4">
+            <div class="card h-100">
+
+                <!-- IMAGE -->
+                {% if serie.image %}
+                    <img src="{{ serie.image.url }}" class="card-img-top" alt="{{ serie.titre }}">
+                {% else %}
+                    <div class="card-img-top d-flex align-items-center justify-content-center bg-secondary" style="height: 300px;">
+                        <i class="bi bi-image fs-1"></i>
+                    </div>
+                {% endif %}
+
+                <!-- BODY -->
+                <div class="card-body">
+                    <h5 class="card-title">{{ serie.titre }}</h5>
+
+                    <p class="card-text text-muted small">
+                        {% if serie.genre %}{{ serie.genre.nom_genre }}{% endif %}
+                    </p>
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="note-badge">
+                            {{ serie.note|default:"N/A" }}/10
+                        </span>
+                        <small class="text-muted">
+                            {{ serie.nb_saisons }}S / {{ serie.nb_episodes }}E
+                        </small>
+                    </div>
+
+                    <!-- ✅ PROGRESSION FIX -->
+                    {% if serie.user_progression %}
+                    <div class="progress mb-2" style="height: 6px;">
+                        {% widthratio serie.user_progression.episode_actuel serie.nb_episodes 100 as pct %}
+                        <div class="progress-bar bg-danger" style="width: {{ pct }}%"></div>
+                    </div>
+
+                    <small class="text-muted">
+                        S{{ serie.user_progression.saison_actuelle }}E{{ serie.user_progression.episode_actuel }}
+                    </small>
+                    {% endif %}
+
+                </div>
+
+                <!-- FOOTER -->
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{% url 'serie_detail' serie.pk %}" class="btn btn-primary btn-sm w-100">
+                        <i class="bi bi-eye"></i> Détails
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="bi bi-inbox fs-1 text-muted"></i>
+            <p class="text-muted mt-3">Aucune série disponible</p>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}
